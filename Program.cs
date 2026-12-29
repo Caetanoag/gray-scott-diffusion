@@ -125,7 +125,10 @@ while (!Raylib.WindowShouldClose())
     Raylib.ClearBackground(Color.Black);
     Update();
     Draw();
-
+    if (Raylib.IsKeyPressed(KeyboardKey.R))
+    {
+        Setup();
+    }
     Raylib.EndDrawing();
 }
 
