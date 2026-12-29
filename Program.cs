@@ -12,7 +12,7 @@ float sDiffusion = 0.5f;
 float f = 0.055f;
 float killingFactor = 0.062f;
 float dt = 1.0f;
-int scale = 4;
+int scale = 10;
 int rows = Raylib.GetScreenHeight() / scale;
 int columns = Raylib.GetScreenWidth() / scale;
 
@@ -22,6 +22,30 @@ float[,] secondFluid = new float[rows, columns];
 float[,] firstFluidNextIteration = new float[rows, columns];
 float[,] secondFluidNextIteration = new float[rows, columns];
 
+
+float[,] kernel =
+{
+    { 0.05f,  0.2f, 0.05f },
+    { 0.20f, -1.0f, 0.20f },
+    { 0.05f,  0.2f, 0.05f }
+};
+float Laplacian(float[,] fluid, int r, int c)
+{
+    float result = 0f;
+
+    for (int kr = 0; kr < 3; kr++)
+    {
+        for (int kc = 0; kc < 3; kc++)
+        {
+            int row = Wrap(r + kr - 1, rows);
+            int col = Wrap(c + kc - 1, columns);
+
+            result += fluid[row, col] * kernel[kr, kc];
+        }
+    }
+
+    return result;
+}
 void Setup()
 {
     for (var r = 0; r < rows; r++)
@@ -30,9 +54,9 @@ void Setup()
         {
             firstFluid[r, c] = 1;
             secondFluid[r, c] = 0;
-            if (random.NextSingle()*100 < 5)
+            if (random.NextSingle() * 100 < 5)
             {
-                secondFluid[r,c] = 1;
+                secondFluid[r, c] = 1;
             }
 
         }
@@ -54,67 +78,33 @@ int Wrap(int v, int limit)
 }
 void Update()
 {
-    float edgeFactor = 0.05f;
-    float sideFactor = 0.2f;
-
-    if(!(Math.Abs((edgeFactor*4 + sideFactor*4) - 1) < 1e-6f))
+    for (int r = 0; r < rows; r++)
     {
-        Console.WriteLine("The factors must add to 1");
-        return;
-    }
-    for (var r = 0; r < rows; r++)
-    {
-        for (var c = 0; c < columns; c++)
+        for (int c = 0; c < columns; c++)
         {
-            firstFluidNextIteration[r, c] = firstFluid[r, c];
-            firstFluidNextIteration[r, c] += firstFluid[Wrap(r - 1, rows), Wrap(c - 1, columns)] * fDiffusion * edgeFactor;
-            firstFluidNextIteration[r, c] += firstFluid[Wrap(r - 1, rows), Wrap(c + 1, columns)] * fDiffusion * edgeFactor;
-            firstFluidNextIteration[r, c] += firstFluid[Wrap(r + 1, rows), Wrap(c - 1, columns)] * fDiffusion * edgeFactor;
-            firstFluidNextIteration[r, c] += firstFluid[Wrap(r + 1, rows), Wrap(c + 1, columns)] * fDiffusion * edgeFactor;
+            float a = firstFluid[r, c];
+            float b = secondFluid[r, c];
 
-            firstFluidNextIteration[r, c] += firstFluid[Wrap(r - 1, rows), Wrap(c, columns)] * fDiffusion * sideFactor;
-            firstFluidNextIteration[r, c] += firstFluid[Wrap(r + 1, rows), Wrap(c, columns)] * fDiffusion * sideFactor;
-            firstFluidNextIteration[r, c] += firstFluid[Wrap(r, rows), Wrap(c - 1, columns)] * fDiffusion * sideFactor;
-            firstFluidNextIteration[r, c] += firstFluid[Wrap(r, rows), Wrap(c + 1, columns)] * fDiffusion * sideFactor;
+            float reaction = a * b * b;
 
-            firstFluidNextIteration[r, c] += -1 * firstFluid[r, c] * fDiffusion;
-            firstFluidNextIteration[r, c] -= firstFluid[r, c] * secondFluid[r, c] * secondFluid[r, c];
-            firstFluidNextIteration[r, c] += f * (1 - firstFluid[r, c]);
-            firstFluidNextIteration[r, c] =
-                            firstFluid[r, c] + dt *
-                            (firstFluidNextIteration[r, c] - firstFluid[r, c]);
-            }
-    }
-    for (var r = 0; r < rows; r++)
-    {
-        for (var c = 0; c < columns; c++)
-        {
-            secondFluidNextIteration[r, c] = secondFluid[r, c];
-            secondFluidNextIteration[r, c] += secondFluid[Wrap(r - 1, rows), Wrap(c - 1, columns)] * sDiffusion * edgeFactor;
-            secondFluidNextIteration[r, c] += secondFluid[Wrap(r - 1, rows), Wrap(c + 1, columns)] * sDiffusion * edgeFactor;
-            secondFluidNextIteration[r, c] += secondFluid[Wrap(r + 1, rows), Wrap(c - 1, columns)] * sDiffusion * edgeFactor;
-            secondFluidNextIteration[r, c] += secondFluid[Wrap(r + 1, rows), Wrap(c + 1, columns)] * sDiffusion * edgeFactor;
+            float diffusionA = fDiffusion * Laplacian(firstFluid, r, c);
+            float diffusionB = sDiffusion * Laplacian(secondFluid, r, c);
 
-            secondFluidNextIteration[r, c] += secondFluid[Wrap(r - 1, rows), Wrap(c, columns)] * sDiffusion * sideFactor;
-            secondFluidNextIteration[r, c] += secondFluid[Wrap(r + 1, rows), Wrap(c, columns)] * sDiffusion * sideFactor;
-            secondFluidNextIteration[r, c] += secondFluid[Wrap(r, rows), Wrap(c - 1, columns)] * sDiffusion * sideFactor;
-            secondFluidNextIteration[r, c] += secondFluid[Wrap(r, rows), Wrap(c + 1, columns)] * sDiffusion * sideFactor;
+            firstFluidNextIteration[r, c] = a + dt * (
+                diffusionA - reaction + f * (1 - a)
+            );
 
-            secondFluidNextIteration[r, c] += -1 * secondFluid[r, c] * sDiffusion;
-            secondFluidNextIteration[r, c] += firstFluid[r, c] * secondFluid[r, c] * secondFluid[r, c];
-            secondFluidNextIteration[r, c] -=(f + killingFactor) * secondFluid[r, c];
-            secondFluidNextIteration[r, c] =
-    secondFluid[r, c] + dt *
-    (secondFluidNextIteration[r, c] - secondFluid[r, c]);
-        
+            secondFluidNextIteration[r, c] = b + dt * (
+                diffusionB + reaction - (f + killingFactor) * b
+            );
         }
     }
-    
-    (firstFluid, firstFluidNextIteration) =
-    (firstFluidNextIteration, firstFluid);
 
-(secondFluid, secondFluidNextIteration) =
-    (secondFluidNextIteration, secondFluid);
+    (firstFluid, firstFluidNextIteration) =
+        (firstFluidNextIteration, firstFluid);
+
+    (secondFluid, secondFluidNextIteration) =
+        (secondFluidNextIteration, secondFluid);
 }
 
 
