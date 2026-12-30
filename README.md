@@ -13,6 +13,7 @@ The application demonstrates how complex organic patterns emerge from simple mat
        alt="Gray-Scott Mitosis Demonstration"
        width="576">
 </p>
+
 ## Features
 
 - **Texture-Based Rendering:** Renders the entire simulation grid as a single textured quadrilateral, reducing geometry submission overhead.
