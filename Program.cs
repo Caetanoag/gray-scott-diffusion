@@ -24,7 +24,7 @@ float[,] kernel =
 };
 
 
-GrayScott simulation = new GrayScott(rows, columns, killingFactor, f, fDiffusion, sDiffusion, kernel);
+GrayScott simulation = new(rows, columns, killingFactor, f, fDiffusion, sDiffusion, kernel);
 
 void Draw()
 {
