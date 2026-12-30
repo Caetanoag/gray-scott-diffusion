@@ -19,7 +19,8 @@ public static class ColorPalettes
         new("Inverted", Color.White, Color.Black),
         new("Ocean", new(8, 18, 35, 255), new(56, 189, 248, 255)),
         new("Amber", new(25, 15, 5, 255), new(255, 180, 50, 255)),
-        new("Violet", new(20, 10, 35, 255), new(180, 140, 255, 255))
+        new("Violet", new(20, 10, 35, 255), new(180, 140, 255, 255)),
+        new("Green & Red", new(255, 0, 0), new(0, 255, 0))
     };
 }
 
