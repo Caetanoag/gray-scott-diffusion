@@ -1,5 +1,21 @@
 using System.Numerics;
 using Raylib_cs;
+public readonly record struct ColorPalette(
+    string Name,
+    Color Background,
+    Color Foreground
+);
+public static class ColorPalettes
+{
+    public static readonly ColorPalette[] All =
+    {
+        new("Monochrome", Color.Black, Color.White),
+        new("Inverted", Color.White, Color.Black),
+        new("Ocean", new(8, 18, 35, 255), new(56, 189, 248, 255)),
+        new("Amber", new(25, 15, 5, 255), new(255, 180, 50, 255)),
+        new("Violet", new(20, 10, 35, 255), new(180, 140, 255, 255))
+    };
+}
 
 public class SimulationRenderer
 {
@@ -8,7 +24,7 @@ public class SimulationRenderer
     private readonly int rows;
     private readonly int columns;
     public float Threshold { get; set; } = 0.2f;
-
+    public ColorPalette Palette { get; set; } = ColorPalettes.All[0];
     public SimulationRenderer(int rows, int columns)
     {
         this.rows = rows;
@@ -28,12 +44,10 @@ public class SimulationRenderer
             for (var c = 0; c < columns; c++)
             {
                 float b = simulation.FluidB[r, c];
-                float intensity =
-        b > 0.2f ? 1f : 0f;
-                Color color = new(intensity, intensity, intensity);
-                int index = r * columns + c;
 
-                pixels[index] = color;
+                pixels[r * columns + c] = b > Threshold
+                    ? Palette.Foreground
+                    : Palette.Background;
             }
         }
         Raylib.UpdateTexture(this.texture, pixels);
