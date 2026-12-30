@@ -1,5 +1,4 @@
 ﻿using Raylib_cs;
-using System.Numerics;
 
 Raylib.InitWindow(864, 1080, "Gray-Scott Diffusion");
 Raylib.SetTargetFPS(60);
@@ -12,7 +11,7 @@ float sDiffusion = 0.5f;
 float f = 0.055f;
 float killingFactor = 0.062f;
 float dt = 1.0f;
-int scale = 10;
+int scale = 3;
 int rows = Raylib.GetScreenHeight() / scale;
 int columns = Raylib.GetScreenWidth() / scale;
 
