@@ -53,21 +53,7 @@ class GrayScott
         this.FluidANext = new float[Rows, Columns];
         this.FluidBNext = new float[Rows, Columns];
 
-        Random generator = new(42);
-
-        for (var r = 0; r < this.Rows; r++)
-        {
-            for (var c = 0; c < this.Columns; c++)
-            {
-                this.FluidA[r, c] = 1;
-                this.FluidB[r, c] = 0;
-                if (generator.NextSingle() * 100 < 5)
-                {
-                    this.FluidB[r, c] = 1;
-                }
-
-            }
-        }
+        Reset(SeedMode.Center);
     }
     public GrayScott(int rows, int columns, GrayScottPreset preset, float[,] kernel) : this(
         rows, columns, preset.Kill, preset.Feed, preset.DiffusionA, preset.DiffusionB, kernel)
