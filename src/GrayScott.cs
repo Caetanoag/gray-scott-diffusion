@@ -4,13 +4,14 @@ public readonly record struct GrayScottPreset
     float Feed,
     float Kill,
     float DiffusionA = 1.0f,
-    float DiffusionB = 0.5f
+    float DiffusionB = 0.5f,
+    int SeedRadius = 10
 );
 public static class GrayScottPresets
 {
     public static readonly GrayScottPreset[] All =
     {
-        new("Mitosis",      0.0367f, 0.0649f),
+        new("Mitosis",      0.0367f, 0.0649f, SeedRadius: 3),
         new("Coral",        0.0545f, 0.0620f),
         new("Labyrinth",    0.0500f, 0.0630f),
         new("Worms",        0.0460f, 0.0650f),
@@ -25,9 +26,10 @@ public enum SeedMode
 }
 class GrayScott
 {
+
+    private readonly int seedRadius;
     public int Rows { get; }
     public int Columns { get; }
-
 
     public float[,] FluidA { get; private set; }
     public float[,] FluidB { get; private set; }
@@ -37,7 +39,7 @@ class GrayScott
     public readonly float k, f, fluidADiffusion, fluidBDiffusion;
 
     public readonly float[,] kernel;
-    public GrayScott(int rows, int columns, float k, float f, float fluidADiffusion, float fluidBDiffusion, float[,] kernel)
+    public GrayScott(int rows, int columns, float k, float f, float fluidADiffusion, float fluidBDiffusion, float[,] kernel,     int seedRadius = 10)
     {
         this.Rows = rows;
         this.Columns = columns;
@@ -52,11 +54,11 @@ class GrayScott
         this.FluidB = new float[Rows, Columns];
         this.FluidANext = new float[Rows, Columns];
         this.FluidBNext = new float[Rows, Columns];
-
+        this.seedRadius = seedRadius;
         Reset(SeedMode.Center);
     }
-    public GrayScott(int rows, int columns, GrayScottPreset preset, float[,] kernel) : this(
-        rows, columns, preset.Kill, preset.Feed, preset.DiffusionA, preset.DiffusionB, kernel)
+    public GrayScott(int rows, int columns, GrayScottPreset preset, float[,] kernel ) : this(
+        rows, columns, preset.Kill, preset.Feed, preset.DiffusionA, preset.DiffusionB, kernel,     preset.SeedRadius)
     {
 
     }
@@ -78,7 +80,7 @@ class GrayScott
         }
 
         if (mode == SeedMode.Center)
-            Inject(Columns / 2, Rows / 2, 10);
+            Inject(Columns / 2, Rows / 2, seedRadius);
     }
     public void Update(float dt)
     {
