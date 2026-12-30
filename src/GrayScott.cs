@@ -1,13 +1,32 @@
+public readonly record struct GrayScottPreset
+(
+    string Name,
+    float Feed,
+    float Kill,
+    float DiffusionA = 1.0f,
+    float DiffusionB = 0.5f
+);
+public static class GrayScottPresets
+{
+    public static readonly GrayScottPreset[] All =
+    {
+        new("Mitosis",      0.0367f, 0.0649f),
+        new("Coral",        0.0545f, 0.0620f),
+        new("Labyrinth",    0.0500f, 0.0630f),
+        new("Worms",        0.0460f, 0.0650f),
+        new("Chaotic Spots",0.0180f, 0.0550f)
+    };
+}
 class GrayScott
 {
     public int Rows { get; }
     public int Columns { get; }
 
 
-    public float[,] FluidA {get; private set;}
-    public float[,] FluidB {get; private set;}
-    public float[,] FluidANext {get; set;}
-    public float[,] FluidBNext {get; set;}
+    public float[,] FluidA { get; private set; }
+    public float[,] FluidB { get; private set; }
+    public float[,] FluidANext { get; set; }
+    public float[,] FluidBNext { get; set; }
 
     public readonly float k, f, fluidADiffusion, fluidBDiffusion;
 
@@ -43,6 +62,11 @@ class GrayScott
 
             }
         }
+    }
+    public GrayScott(int rows,int columns,GrayScottPreset preset,float[,] kernel) : this(
+        rows,columns,preset.Kill,preset.Feed, preset.DiffusionA, preset.DiffusionB, kernel )
+    {
+        
     }
     public void Update(float dt)
     {
