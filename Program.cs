@@ -37,7 +37,7 @@ float[,] kernel =
 };
 
 SimulationRenderer renderer = new(rows, columns);
-
+renderer.Palette = ColorPalettes.All[2];
 GrayScott simulation = new(
     rows, columns, GrayScottPresets.All[presetIndex], kernel
 );
