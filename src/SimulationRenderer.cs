@@ -1,5 +1,11 @@
 using System.Numerics;
 using Raylib_cs;
+
+public enum RenderMode
+{
+    Binary,
+    Gradient
+}
 public readonly record struct ColorPalette(
     string Name,
     Color Background,
@@ -25,6 +31,7 @@ public class SimulationRenderer
     private readonly int columns;
     public float Threshold { get; set; } = 0.2f;
     public ColorPalette Palette { get; set; } = ColorPalettes.All[0];
+    public RenderMode Mode { get; set; } = RenderMode.Binary;
     public SimulationRenderer(int rows, int columns)
     {
         this.rows = rows;
@@ -43,11 +50,21 @@ public class SimulationRenderer
         {
             for (var c = 0; c < columns; c++)
             {
+
                 float b = simulation.FluidB[r, c];
 
-                pixels[r * columns + c] = b > Threshold
-                    ? Palette.Foreground
-                    : Palette.Background;
+                float intensity = Mode switch
+                {
+                    RenderMode.Binary => b > Threshold ? 1f : 0f,
+                    RenderMode.Gradient => Math.Clamp(b * 2.5f, 0f, 1f),
+                    _ => 0f
+                };
+
+                pixels[r * columns + c] = Raylib.ColorLerp(
+                    Palette.Background,
+                    Palette.Foreground,
+                    intensity
+                );
             }
         }
         Raylib.UpdateTexture(this.texture, pixels);
