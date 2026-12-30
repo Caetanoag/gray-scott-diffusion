@@ -2,20 +2,38 @@
 using Raylib_cs;
 
 Raylib.InitWindow(864, 1080, "Gray-Scott Diffusion");
+Font michroma = Raylib.LoadFontEx(
+    "assets/fonts/michroma/Michroma-Regular.ttf",
+    32,
+    null!,
+    0
+);
+
+Raylib.SetTextureFilter(michroma.Texture, TextureFilter.Bilinear);
 Raylib.SetTargetFPS(0);
 
 
 float dt = 1.0f;
 int scale = 5;
-int rows = Raylib.GetScreenHeight() / scale;
-int columns = Raylib.GetScreenWidth() / scale;
+const int HEADER_HEIGHT = 80;
+const int FOOTER_HEIGHT = 60;
 
+int screenWidth = Raylib.GetScreenWidth();
+int screenHeight = Raylib.GetScreenHeight();
+
+int rows = (screenHeight - HEADER_HEIGHT - FOOTER_HEIGHT) / scale;
+int columns = screenWidth / scale;
+
+Vector2 simulationOrigin = new(
+    (screenWidth - columns * scale) / 2f,
+    HEADER_HEIGHT
+);
 
 float[,] kernel =
 {
-    { 0.05f,  0.2f, 0.05f },
-    { 0.20f, -1.0f, 0.20f },
-    { 0.05f,  0.2f, 0.05f }
+    { 0.04f,  0.21f, 0.04f },
+    { 0.21f, -1.0f, 0.21f },
+    { 0.04f,  0.21f, 0.04f }
 };
 
 
@@ -38,7 +56,63 @@ GrayScott simulation = new(
     GrayScottPresets.All[presetIndex],
     kernel
 );
+void DrawText(string text, float x, float y, float size, Color color)
+{
+    Raylib.DrawTextEx(
+        michroma,
+        text,
+        new Vector2(x, y),
+        size,
+        1f,
+        color
+    );
+}
+void DrawInterface()
+{
+    GrayScottPreset preset = GrayScottPresets.All[presetIndex];
 
+    Color background = new(24, 24, 27, 255);
+    Color secondary = new(160, 160, 170, 255);
+
+    int footerY = screenHeight - FOOTER_HEIGHT;
+
+    Raylib.DrawRectangle(
+        0, 0, screenWidth, HEADER_HEIGHT, background
+    );
+
+    DrawText(
+        "Gray-Scott Diffusion",
+        20, 14, 26, Color.White
+    );
+
+    DrawText(
+        $"{preset.Name} | F: {preset.Feed:F4} | K: {preset.Kill:F4}",
+        20, 48, 16, secondary
+    );
+
+    string fps = $"{Raylib.GetFPS()} FPS";
+    float fpsWidth = Raylib.MeasureTextEx(michroma, fps, 20f, 1f).X;
+
+    DrawText(
+        fps,
+        screenWidth - fpsWidth - 20,
+        16, 20, Color.Green
+    );
+
+    Raylib.DrawRectangle(
+        0, footerY, screenWidth, FOOTER_HEIGHT, background
+    );
+
+    DrawText(
+        $"Grid: {columns}x{rows} | dt: {dt:F1} | Steps: {STEPS_PER_FRAME}",
+        20, footerY + 9, 16, secondary
+    );
+
+    DrawText(
+        "[R] Reset    [LMB] Inject",
+        20, footerY + 34, 16, Color.White
+    );
+}
 void Draw()
 {
     for (var r = 0; r < rows; r++)
@@ -57,7 +131,7 @@ void Draw()
     Raylib.UpdateTexture(fluidRendering, pixels);
     Raylib.DrawTextureEx(
         fluidRendering,
-        Vector2.Zero,
+        simulationOrigin,
         0f,
         scale,
         Color.White
@@ -78,17 +152,26 @@ while (!Raylib.WindowShouldClose())
     }
     if (Raylib.IsMouseButtonDown(MouseButton.Left))
     {
-        Vector2 center = Raylib.GetMousePosition() / scale;
-        int cx = (int)center.X;
-        int cy = (int)center.Y;
-        simulation.Inject(cx, cy, MOUSE_RADIUS);
+        Vector2 center =
+            (Raylib.GetMousePosition() - simulationOrigin) / scale;
+
+        if (center.X >= 0 && center.X < columns &&
+            center.Y >= 0 && center.Y < rows)
+        {
+            simulation.Inject(
+                (int)center.X,
+                (int)center.Y,
+                MOUSE_RADIUS
+            );
+        }
     }
     Raylib.BeginDrawing();
     Raylib.ClearBackground(Color.Black);
     Draw();
-    Raylib.DrawFPS(10, 10);
+    DrawInterface();
     Raylib.EndDrawing();
 }
 
 Raylib.UnloadTexture(fluidRendering);
+Raylib.UnloadFont(michroma);
 Raylib.CloseWindow();
