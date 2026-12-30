@@ -27,7 +27,7 @@ class GrayScott
         this.fluidANext = new float[Rows, Columns];
         this.fluidBNext = new float[Rows, Columns];
 
-        Random generator = new Random(42);
+        Random generator = new(42);
 
         for (var r = 0; r < this.Rows; r++)
         {
