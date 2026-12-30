@@ -17,6 +17,12 @@ public static class GrayScottPresets
         new("Chaotic Spots",0.0180f, 0.0550f)
     };
 }
+public enum SeedMode
+{
+    Empty,
+    Random,
+    Center
+}
 class GrayScott
 {
     public int Rows { get; }
@@ -68,6 +74,26 @@ class GrayScott
     {
 
     }
+    public void Reset(SeedMode mode, int seed = 42)
+{
+    Random random = new(seed);
+
+    for (int r = 0; r < Rows; r++)
+    {
+        for (int c = 0; c < Columns; c++)
+        {
+            FluidA[r, c] = 1f;
+
+            FluidB[r, c] =
+                mode == SeedMode.Random &&
+                random.NextSingle() < 0.05f
+                    ? 1f : 0f;
+        }
+    }
+
+    if (mode == SeedMode.Center)
+        Inject(Columns / 2, Rows / 2, 10);
+}
     public void Update(float dt)
     {
         for (int r = 0; r < this.Rows; r++)
