@@ -63,10 +63,10 @@ class GrayScott
             }
         }
     }
-    public GrayScott(int rows,int columns,GrayScottPreset preset,float[,] kernel) : this(
-        rows,columns,preset.Kill,preset.Feed, preset.DiffusionA, preset.DiffusionB, kernel )
+    public GrayScott(int rows, int columns, GrayScottPreset preset, float[,] kernel) : this(
+        rows, columns, preset.Kill, preset.Feed, preset.DiffusionA, preset.DiffusionB, kernel)
     {
-        
+
     }
     public void Update(float dt)
     {
