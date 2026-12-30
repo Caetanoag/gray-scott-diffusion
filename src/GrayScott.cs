@@ -1,0 +1,92 @@
+class GrayScott
+{
+    public int Rows { get; }
+    public int Columns { get; }
+
+
+    public float[,] FluidA {get; private set;}
+    public float[,] FluidB {get; private set;}
+    private readonly float[,] fluidANext, fluidBNext;
+
+    public readonly float k, f, fluidADiffusion, fluidBDiffusion;
+
+    public readonly float[,] kernel;
+    public GrayScott(int rows, int columns, float k, float f, float fluidADiffusion, float fluidBDiffusion, float[,] kernel)
+    {
+        this.Rows = rows;
+        this.Columns = columns;
+
+        this.k = k;
+        this.f = f;
+        this.fluidADiffusion = fluidADiffusion;
+        this.fluidBDiffusion = fluidBDiffusion;
+        this.kernel = kernel;
+
+        this.FluidA = new float[Rows, Columns];
+        this.FluidB = new float[Rows, Columns];
+        this.fluidANext = new float[Rows, Columns];
+        this.fluidBNext = new float[Rows, Columns];
+
+        Random generator = new Random(42);
+
+        for (var r = 0; r < this.Rows; r++)
+        {
+            for (var c = 0; c < this.Columns; c++)
+            {
+                this.FluidA[r, c] = 1;
+                this.FluidB[r, c] = 0;
+                if (generator.NextSingle() * 100 < 5)
+                {
+                    this.FluidB[r, c] = 1;
+                }
+
+            }
+        }
+    }
+    public void Update(float dt)
+    {
+        for (int r = 0; r < this.Rows; r++)
+        {
+            for (int c = 0; c < this.Columns; c++)
+            {
+                float a = this.FluidA[r, c];
+                float b = this.FluidB[r, c];
+
+                float reaction = a * b * b;
+
+                float diffusionA = this.fluidADiffusion * Laplacian(this.FluidA, r, c);
+                float diffusionB = this.fluidBDiffusion * Laplacian(this.FluidB, r, c);
+
+                this.fluidANext[r, c] = a + dt * (
+                    diffusionA - reaction + f * (1 - a)
+                );
+
+                this.fluidBNext[r, c] = b + dt * (
+                    diffusionB + reaction - (f + k) * b
+                );
+            }
+        }
+        (this.FluidA, this.FluidB) = (this.fluidANext, this.fluidBNext);
+    }
+    private int Wrap(int v, int limit)
+    {
+        return (v + limit) % limit;
+    }
+    private float Laplacian(float[,] fluid, int r, int c)
+    {
+        float result = 0f;
+
+        for (int kr = 0; kr < 3; kr++)
+        {
+            for (int kc = 0; kc < 3; kc++)
+            {
+                int row = Wrap(r + kr - 1, this.Rows);
+                int col = Wrap(c + kc - 1, this.Columns);
+
+                result += fluid[row, col] * kernel[kr, kc];
+            }
+        }
+
+        return result;
+    }
+}
