@@ -148,7 +148,7 @@ while (!Raylib.WindowShouldClose())
 
     if (Raylib.IsKeyPressed(KeyboardKey.R))
     {
-        simulation.Reset(SeedMode.Random);
+        simulation.Reset();
     }
     if (Raylib.IsKeyPressed(KeyboardKey.Right))
     {
