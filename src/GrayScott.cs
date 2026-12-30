@@ -67,7 +67,8 @@ class GrayScott
                 );
             }
         }
-        (this.FluidA, this.FluidB) = (this.FluidANext, this.FluidBNext);
+        (FluidA, FluidANext) = (FluidANext, FluidA);
+        (FluidB, FluidBNext) = (FluidBNext, FluidB);
     }
     private int Wrap(int v, int limit)
     {
