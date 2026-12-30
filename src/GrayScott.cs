@@ -32,7 +32,7 @@ public enum SeedMode
     Center,
     Preset
 }
-class GrayScott
+public class GrayScott
 {
     private readonly int seedCount;
     private readonly int seedRadius;
