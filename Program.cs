@@ -58,6 +58,12 @@ void SwitchPallete()
 
     renderer.Palette = ColorPalettes.All[paletteIndex];
 }
+void ToggleGradientRenderingMode()
+{
+    renderer.Mode = renderer.Mode == RenderMode.Binary
+        ? RenderMode.Gradient
+        : RenderMode.Binary;
+}
 void HandleInput()
 {
     if (Raylib.IsKeyPressed(KeyboardKey.R))
@@ -70,6 +76,8 @@ void HandleInput()
         ChangePreset(-1);
     if (Raylib.IsKeyPressed(KeyboardKey.C))
         SwitchPallete();
+    if (Raylib.IsKeyPressed(KeyboardKey.G))
+        ToggleGradientRenderingMode();
     if (Raylib.IsMouseButtonDown(MouseButton.Left))
     {
         Vector2 center =
