@@ -72,7 +72,7 @@ void DrawInterface()
     GrayScottPreset preset = GrayScottPresets.All[presetIndex];
 
     Color background = new(24, 24, 27, 255);
-    Color secondary = new(160, 160, 170, 255);
+    Color secondary = new(180, 180, 230, 255);
 
     int footerY = screenHeight - FOOTER_HEIGHT;
 
@@ -87,7 +87,7 @@ void DrawInterface()
 
     DrawText(
         $"{preset.Name} | F: {preset.Feed:F4} | K: {preset.Kill:F4}",
-        20, 48, 16, secondary
+        20, 48, 20, secondary
     );
 
     string fps = $"{Raylib.GetFPS()} FPS";
@@ -105,12 +105,12 @@ void DrawInterface()
 
     DrawText(
         $"Grid: {columns}x{rows} | dt: {dt:F1} | Steps: {STEPS_PER_FRAME}",
-        20, footerY + 9, 16, secondary
+        20, footerY + 9, 20, secondary
     );
 
     DrawText(
         "[R] Reset    [LMB] Inject",
-        20, footerY + 34, 16, Color.White
+        20, footerY + 34, 20, Color.White
     );
 }
 void Draw()
