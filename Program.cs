@@ -1,4 +1,5 @@
-﻿using Raylib_cs;
+﻿using System.Numerics;
+using Raylib_cs;
 
 Raylib.InitWindow(864, 1080, "Gray-Scott Diffusion");
 Raylib.SetTargetFPS(60);
@@ -24,6 +25,7 @@ float[,] kernel =
 };
 
 
+int MOUSE_RADIUS = scale * 10;
 GrayScott simulation = new(rows, columns, killingFactor, f, fDiffusion, sDiffusion, kernel);
 
 void Draw()
@@ -32,22 +34,29 @@ void Draw()
     {
         for (var c = 0; c < columns; c++)
         {
-            Raylib.DrawRectangle(c * scale, r * scale, scale, scale, new Color(simulation.FluidA[r,c], simulation.FluidB[r,c], 0.0f));
+            Raylib.DrawRectangle(c * scale, r * scale, scale, scale, new Color(simulation.FluidA[r, c], simulation.FluidB[r, c], 0.0f));
         }
     }
 }
 
 while (!Raylib.WindowShouldClose())
 {
-    Raylib.BeginDrawing();
-    Raylib.ClearBackground(Color.Black);
     simulation.Update(dt);
-    Draw();
     if (Raylib.IsKeyPressed(KeyboardKey.R))
     {
         simulation = new GrayScott(rows, columns, killingFactor, f, fDiffusion, sDiffusion, kernel);
 
     }
+    if (Raylib.IsMouseButtonDown(MouseButton.Left))
+    {
+        Vector2 center = Raylib.GetMousePosition() / scale;
+        int cx = (int)center.X;
+        int cy = (int)center.Y;
+        simulation.Inject(cx, cy, MOUSE_RADIUS);
+    }
+    Raylib.BeginDrawing();
+    Raylib.ClearBackground(Color.Black);
+    Draw();
     Raylib.EndDrawing();
 }
 
