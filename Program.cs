@@ -14,7 +14,7 @@ const int MOUSE_RADIUS = 3;
 const int STEPS_PER_FRAME = 2;
 
 int presetIndex = 4;
-
+int paletteIndex = 0;
 int screenWidth = Raylib.GetScreenWidth();
 int screenHeight = Raylib.GetScreenHeight();
 
@@ -37,7 +37,7 @@ float[,] kernel =
 };
 
 SimulationRenderer renderer = new(rows, columns);
-renderer.Palette = ColorPalettes.All[2];
+renderer.Palette = ColorPalettes.All[paletteIndex];
 GrayScott simulation = new(
     rows, columns, GrayScottPresets.All[presetIndex], kernel
 );
@@ -52,7 +52,12 @@ void ChangePreset(int direction)
         rows, columns, GrayScottPresets.All[presetIndex], kernel
     );
 }
+void SwitchPallete()
+{
+    paletteIndex = (paletteIndex + 1) % ColorPalettes.All.Length;
 
+    renderer.Palette = ColorPalettes.All[paletteIndex];
+}
 void HandleInput()
 {
     if (Raylib.IsKeyPressed(KeyboardKey.R))
@@ -63,7 +68,8 @@ void HandleInput()
 
     if (Raylib.IsKeyPressed(KeyboardKey.Left))
         ChangePreset(-1);
-
+    if (Raylib.IsKeyPressed(KeyboardKey.C))
+        SwitchPallete();
     if (Raylib.IsMouseButtonDown(MouseButton.Left))
     {
         Vector2 center =
