@@ -61,7 +61,7 @@ public sealed class InterfaceRenderer : IDisposable
             20, footerY + 34, 16, Color.White
         );
     }
-    private void DrawHeader(int width, GrayScottPreset preset)
+    private void DrawHeader(int width, GrayScottPreset preset, ColorPalette palette, RenderMode renderMode)
     {
         Raylib.DrawRectangle(
             0, 0, width, HeaderHeight, background
@@ -85,18 +85,34 @@ public sealed class InterfaceRenderer : IDisposable
             fps, width - fpsWidth - 20,
             16, 20, Color.Green
         );
+        string renderingInfo = $"{palette.Name} | {renderMode}";
+
+        float infoWidth = Raylib.MeasureTextEx(
+            font, renderingInfo, 16f, 1f
+        ).X;
+
+        DrawText(
+            renderingInfo,
+            width - infoWidth - 20,
+            48,
+            16,
+            secondary
+        );
     }
     public void Draw(
-        GrayScottPreset preset,
-        int rows,
-        int columns,
-        float dt,
-        int stepsPerFrame
-    )
+    GrayScottPreset preset,
+    int rows,
+    int columns,
+    float dt,
+    int stepsPerFrame,
+    ColorPalette palette,
+    RenderMode renderMode
+)
     {
         int width = Raylib.GetScreenWidth();
         int height = Raylib.GetScreenHeight();
-        DrawHeader(width, preset);
+
+        DrawHeader(width, preset, palette, renderMode);
         DrawFooter(width, height, rows, columns, dt, stepsPerFrame);
     }
 

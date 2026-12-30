@@ -112,7 +112,9 @@ while (!Raylib.WindowShouldClose())
         rows,
         columns,
         DT,
-        STEPS_PER_FRAME
+        STEPS_PER_FRAME,
+        renderer.Palette,
+        renderer.Mode
     );
 
     Raylib.EndDrawing();
