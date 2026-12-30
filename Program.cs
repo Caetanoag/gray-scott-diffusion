@@ -25,7 +25,7 @@ float[,] kernel =
 };
 
 
-int MOUSE_RADIUS = scale * 10;
+const int MOUSE_RADIUS = 10;
 GrayScott simulation = new(rows, columns, killingFactor, f, fDiffusion, sDiffusion, kernel);
 
 void Draw()
