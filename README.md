@@ -8,7 +8,7 @@ An interactive implementation of the [Gray-Scott reaction-diffusion model](https
 The application demonstrates how complex organic patterns emerge from simple mathematical rules governing the reaction and diffusion of two chemical substances.
 ## Demonstration
 
-![Gray-Scott Mitosis Demonstration](./assets/gray-scott-demo.gif)
+![Gray-Scott Mitosis Demonstration](./assets/demonstration.gif)
 
 ## Features
 
