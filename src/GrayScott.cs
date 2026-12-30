@@ -6,7 +6,8 @@ class GrayScott
 
     public float[,] FluidA {get; private set;}
     public float[,] FluidB {get; private set;}
-    private readonly float[,] fluidANext, fluidBNext;
+    public float[,] FluidANext {get; set;}
+    public float[,] FluidBNext {get; set;}
 
     public readonly float k, f, fluidADiffusion, fluidBDiffusion;
 
@@ -24,8 +25,8 @@ class GrayScott
 
         this.FluidA = new float[Rows, Columns];
         this.FluidB = new float[Rows, Columns];
-        this.fluidANext = new float[Rows, Columns];
-        this.fluidBNext = new float[Rows, Columns];
+        this.FluidANext = new float[Rows, Columns];
+        this.FluidBNext = new float[Rows, Columns];
 
         Random generator = new(42);
 
@@ -57,16 +58,16 @@ class GrayScott
                 float diffusionA = this.fluidADiffusion * Laplacian(this.FluidA, r, c);
                 float diffusionB = this.fluidBDiffusion * Laplacian(this.FluidB, r, c);
 
-                this.fluidANext[r, c] = a + dt * (
+                this.FluidANext[r, c] = a + dt * (
                     diffusionA - reaction + f * (1 - a)
                 );
 
-                this.fluidBNext[r, c] = b + dt * (
+                this.FluidBNext[r, c] = b + dt * (
                     diffusionB + reaction - (f + k) * b
                 );
             }
         }
-        (this.FluidA, this.FluidB) = (this.fluidANext, this.fluidBNext);
+        (this.FluidA, this.FluidB) = (this.FluidANext, this.FluidBNext);
     }
     private int Wrap(int v, int limit)
     {
