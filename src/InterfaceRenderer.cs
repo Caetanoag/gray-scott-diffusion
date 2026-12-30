@@ -57,11 +57,8 @@ public sealed class InterfaceRenderer : IDisposable
         );
 
         DrawText(
-            "[R] Reset  [LMB] Inject  [LEFT/RIGHT] Preset",
+            "[R] Reset  [LMB] Inject  [LEFT/RIGHT] Preset  [G] Gradient  [C] Palette",
             20, footerY + 34, 16, Color.White
-        );
-        DrawText("[G] Toggle Gradient | [C] Change Pallete",
-            width - 400, footerY + 9, 20, secondary
         );
     }
     private void DrawHeader(int width, GrayScottPreset preset)
@@ -82,7 +79,7 @@ public sealed class InterfaceRenderer : IDisposable
 
         string fps = $"{Raylib.GetFPS()} FPS";
         float fpsWidth = Raylib.MeasureTextEx(font, fps, 20f, 1f).X;
-    
+
 
         DrawText(
             fps, width - fpsWidth - 20,
@@ -100,7 +97,7 @@ public sealed class InterfaceRenderer : IDisposable
         int width = Raylib.GetScreenWidth();
         int height = Raylib.GetScreenHeight();
         DrawHeader(width, preset);
-        DrawFooter(width, height, rows, columns, dt, stepsPerFrame);    
+        DrawFooter(width, height, rows, columns, dt, stepsPerFrame);
     }
 
     public void Dispose()
