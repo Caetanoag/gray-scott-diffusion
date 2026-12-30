@@ -3,7 +3,7 @@
 Raylib.InitWindow(864, 1080, "Gray-Scott Diffusion");
 Raylib.SetTargetFPS(60);
 
-Random random = new Random(42);
+Random random = new(42);
 
 float fDiffusion = 1.0f;
 float sDiffusion = 0.5f;
