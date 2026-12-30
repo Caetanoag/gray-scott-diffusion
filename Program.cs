@@ -5,12 +5,6 @@ Raylib.InitWindow(864, 1080, "Gray-Scott Diffusion");
 Raylib.SetTargetFPS(60);
 
 Random random = new(42);
-
-float fDiffusion = 1.0f;
-float sDiffusion = 0.5f;
-
-float f = 0.055f;
-float killingFactor = 0.062f;
 float dt = 1.0f;
 int scale = 3;
 int rows = Raylib.GetScreenHeight() / scale;
@@ -26,7 +20,13 @@ float[,] kernel =
 
 
 const int MOUSE_RADIUS = 10;
-GrayScott simulation = new(rows, columns, killingFactor, f, fDiffusion, sDiffusion, kernel);
+int presetIndex = 2;
+GrayScott simulation = new(
+    rows,
+    columns,
+    GrayScottPresets.All[presetIndex],
+    kernel
+);
 
 void Draw()
 {
@@ -44,8 +44,7 @@ while (!Raylib.WindowShouldClose())
     simulation.Update(dt);
     if (Raylib.IsKeyPressed(KeyboardKey.R))
     {
-        simulation = new GrayScott(rows, columns, killingFactor, f, fDiffusion, sDiffusion, kernel);
-
+        simulation.Reset(SeedMode.Center);
     }
     if (Raylib.IsMouseButtonDown(MouseButton.Left))
     {
