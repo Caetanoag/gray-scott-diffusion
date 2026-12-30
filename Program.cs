@@ -41,21 +41,8 @@ const int MOUSE_RADIUS = 3;
 const int STEPS_PER_FRAME = 2;
 int presetIndex = 4;
 
-
-Color[] pixels = new Color[rows * columns];
-
-Image image = Raylib.GenImageColor(columns, rows, Color.Black);
-Texture2D fluidRendering = Raylib.LoadTextureFromImage(image);
-
-Raylib.UnloadImage(image);
-
-Raylib.SetTextureFilter(fluidRendering, TextureFilter.Point);
-GrayScott simulation = new(
-    rows,
-    columns,
-    GrayScottPresets.All[presetIndex],
-    kernel
-);
+SimulationRenderer renderer = new(rows, columns);
+GrayScott simulation = new(rows, columns, GrayScottPresets.All[presetIndex], kernel);
 void DrawText(string text, float x, float y, float size, Color color)
 {
     Raylib.DrawTextEx(
@@ -115,27 +102,7 @@ void DrawInterface()
 }
 void Draw()
 {
-    for (var r = 0; r < rows; r++)
-    {
-        for (var c = 0; c < columns; c++)
-        {
-            float b = simulation.FluidB[r, c];
-            float intensity =
-    b > 0.2f ? 1f : 0f;
-            Color color = new(intensity, intensity, intensity);
-            int index = r * columns + c;
-
-            pixels[index] = color;
-        }
-    }
-    Raylib.UpdateTexture(fluidRendering, pixels);
-    Raylib.DrawTextureEx(
-        fluidRendering,
-        simulationOrigin,
-        0f,
-        scale,
-        Color.White
-    );
+    renderer.Draw(simulation, simulationOrigin, scale);
 }
 
 while (!Raylib.WindowShouldClose())
@@ -195,7 +162,6 @@ while (!Raylib.WindowShouldClose())
     DrawInterface();
     Raylib.EndDrawing();
 }
-
-Raylib.UnloadTexture(fluidRendering);
+renderer.Dispose();
 Raylib.UnloadFont(michroma);
 Raylib.CloseWindow();
