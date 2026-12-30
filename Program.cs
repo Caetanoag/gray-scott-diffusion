@@ -38,7 +38,7 @@ float[,] kernel =
 
 
 const int MOUSE_RADIUS = 3;
-const int STEPS_PER_FRAME = 1;
+const int STEPS_PER_FRAME = 2;
 int presetIndex = 4;
 
 
@@ -148,7 +148,31 @@ while (!Raylib.WindowShouldClose())
 
     if (Raylib.IsKeyPressed(KeyboardKey.R))
     {
-        simulation.Reset(SeedMode.Center);
+        simulation.Reset(SeedMode.Random);
+    }
+    if (Raylib.IsKeyPressed(KeyboardKey.Right))
+    {
+        presetIndex = (presetIndex + 1)
+            % GrayScottPresets.All.Length;
+
+        simulation = new(
+            rows,
+            columns,
+            GrayScottPresets.All[presetIndex],
+            kernel
+        );
+    }
+    if (Raylib.IsKeyPressed(KeyboardKey.Left))
+    {
+        presetIndex = (presetIndex - 1 + GrayScottPresets.All.Length)
+            % GrayScottPresets.All.Length;
+
+        simulation = new(
+            rows,
+            columns,
+            GrayScottPresets.All[presetIndex],
+            kernel
+        );
     }
     if (Raylib.IsMouseButtonDown(MouseButton.Left))
     {
