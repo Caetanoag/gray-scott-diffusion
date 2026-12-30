@@ -6,6 +6,9 @@
 An interactive implementation of the [Gray-Scott reaction-diffusion model](https://groups.csail.mit.edu/mac/projects/amorphous/GrayScott/), developed in C# using Raylib.
 
 The application demonstrates how complex organic patterns emerge from simple mathematical rules governing the reaction and diffusion of two chemical substances.
+## Demonstration
+
+![Gray-Scott Mitosis Demonstration](./assets/gray-scott-demo.gif)
 
 ## Features
 
