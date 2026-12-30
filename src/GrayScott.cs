@@ -70,6 +70,24 @@ class GrayScott
         (FluidA, FluidANext) = (FluidANext, FluidA);
         (FluidB, FluidBNext) = (FluidBNext, FluidB);
     }
+    public void Inject(int cx, int cy, int radius)
+    {
+        for (int y = cy - radius; y <= cy + radius; y++)
+        {
+            for (int x = cx - radius; x <= cx + radius; x++)
+            {
+                if (x < 0 || x >= this.Columns || y < 0 || y >= this.Rows)
+                    continue;
+                int dx = x - cx;
+                int dy = y - cy;
+
+                if (dx * dx + dy * dy > radius * radius)
+                    continue;
+                this.FluidA[y, x] = 0;
+                this.FluidB[y, x] = 1;
+            }
+        }
+    }
     private int Wrap(int v, int limit)
     {
         return (v + limit) % limit;
