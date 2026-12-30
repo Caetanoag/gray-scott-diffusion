@@ -1,32 +1,40 @@
-public readonly record struct GrayScottPreset
-(
+public readonly record struct GrayScottPreset(
     string Name,
     float Feed,
     float Kill,
     float DiffusionA = 1.0f,
     float DiffusionB = 0.5f,
-    int SeedRadius = 10
+    int SeedRadius = 10,
+    int SeedCount = 1
 );
 public static class GrayScottPresets
 {
     public static readonly GrayScottPreset[] All =
     {
-        new("Mitosis",      0.0367f, 0.0649f, SeedRadius: 3),
-        new("Coral",        0.0545f, 0.0620f),
-        new("Labyrinth",    0.0500f, 0.0630f),
-        new("Worms",        0.0460f, 0.0650f),
-        new("Chaotic Spots",0.0180f, 0.0550f)
+        new("Mitosis", 0.0300f, 0.0620f,
+            SeedRadius: 5),
+
+        new("Coral", 0.0545f, 0.0620f),
+
+        new("Labyrinth", 0.0290f, 0.0570f,
+            SeedRadius: 5, SeedCount: 16),
+
+        new("Worms", 0.0580f, 0.0650f,
+            SeedRadius: 5, SeedCount: 16),
+
+        new("Chaotic Spots", 0.0180f, 0.0550f)
     };
 }
 public enum SeedMode
 {
     Empty,
     Random,
-    Center
+    Center,
+    Preset
 }
 class GrayScott
 {
-
+    private readonly int seedCount;
     private readonly int seedRadius;
     public int Rows { get; }
     public int Columns { get; }
@@ -39,7 +47,7 @@ class GrayScott
     public readonly float k, f, fluidADiffusion, fluidBDiffusion;
 
     public readonly float[,] kernel;
-    public GrayScott(int rows, int columns, float k, float f, float fluidADiffusion, float fluidBDiffusion, float[,] kernel,     int seedRadius = 10)
+    public GrayScott(int rows, int columns, float k, float f, float fluidADiffusion, float fluidBDiffusion, float[,] kernel, int seedRadius = 10, int seedCount = 1)
     {
         this.Rows = rows;
         this.Columns = columns;
@@ -55,14 +63,15 @@ class GrayScott
         this.FluidANext = new float[Rows, Columns];
         this.FluidBNext = new float[Rows, Columns];
         this.seedRadius = seedRadius;
-        Reset(SeedMode.Center);
+        this.seedCount = seedCount;
+        Reset();
     }
-    public GrayScott(int rows, int columns, GrayScottPreset preset, float[,] kernel ) : this(
-        rows, columns, preset.Kill, preset.Feed, preset.DiffusionA, preset.DiffusionB, kernel,     preset.SeedRadius)
+    public GrayScott(int rows, int columns, GrayScottPreset preset, float[,] kernel) : this(
+        rows, columns, preset.Kill, preset.Feed, preset.DiffusionA, preset.DiffusionB, kernel, preset.SeedRadius, preset.SeedCount)
     {
 
     }
-    public void Reset(SeedMode mode, int seed = 42)
+    public void Reset(SeedMode mode = SeedMode.Preset, int seed = 42)
     {
         Random random = new(seed);
 
@@ -71,16 +80,34 @@ class GrayScott
             for (int c = 0; c < Columns; c++)
             {
                 FluidA[r, c] = 1f;
-
-                FluidB[r, c] =
-                    mode == SeedMode.Random &&
-                    random.NextSingle() < 0.05f
-                        ? 1f : 0f;
+                FluidB[r, c] = 0f;
             }
         }
 
-        if (mode == SeedMode.Center)
-            Inject(Columns / 2, Rows / 2, seedRadius);
+        if (mode == SeedMode.Preset)
+        {
+            mode = seedCount > 1
+                ? SeedMode.Random
+                : SeedMode.Center;
+        }
+
+        switch (mode)
+        {
+            case SeedMode.Center:
+                Inject(Columns / 2, Rows / 2, seedRadius);
+                break;
+
+            case SeedMode.Random:
+                for (int i = 0; i < seedCount; i++)
+                {
+                    Inject(
+                        random.Next(Columns),
+                        random.Next(Rows),
+                        seedRadius
+                    );
+                }
+                break;
+        }
     }
     public void Update(float dt)
     {
