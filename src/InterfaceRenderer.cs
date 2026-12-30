@@ -60,6 +60,9 @@ public sealed class InterfaceRenderer : IDisposable
             "[R] Reset  [LMB] Inject  [LEFT/RIGHT] Preset",
             20, footerY + 34, 16, Color.White
         );
+        DrawText("[G] Toggle Gradient | [C] Change Pallete",
+            width - 400, footerY + 9, 20, secondary
+        );
     }
     private void DrawHeader(int width, GrayScottPreset preset)
     {
