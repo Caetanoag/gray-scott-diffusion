@@ -44,7 +44,14 @@ public class SimulationRenderer
         Raylib.UnloadImage(image);
         Raylib.SetTextureFilter(texture, TextureFilter.Point);
     }
+    private static float SmoothStep(float min, float max, float value)
+    {
+        float t = Math.Clamp(
+            (value - min) / (max - min), 0f, 1f
+        );
 
+        return t * t * (3f - 2f * t);
+    }
     public void Draw(GrayScott simulation, Vector2 origin, float scale)
     {
         for (var r = 0; r < rows; r++)
@@ -57,7 +64,7 @@ public class SimulationRenderer
                 float intensity = Mode switch
                 {
                     RenderMode.Binary => b > Threshold ? 1f : 0f,
-                    RenderMode.Gradient => Math.Clamp(b * 2.5f, 0f, 1f),
+                    RenderMode.Gradient => SmoothStep(0.17f, 0.3f, b),
                     _ => 0f
                 };
 
